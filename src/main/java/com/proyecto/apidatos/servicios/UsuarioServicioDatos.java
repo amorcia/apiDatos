@@ -15,9 +15,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Servicio de persistencia. TODO: No contiene lógica de seguridad adicional.
- * - Al crear usuario: aplica hash automáticamente de la contraseña inicial "tsk006"
- * - Actualiza/borra por email (no por id)
+ * Servicio para la API de datos.
+ *
+ * Notas de compatibilidad con el código existente:
+ * - UsuarioMapeador ofrece métodos estáticos: entidadADto(...) y
+ * dtoAEntidad(dto, rol).
+ * - UsuarioRepositorio devuelve UsuarioEntidad con findByEmail(...) (no
+ * Optional).
+ *
+ * Cambios realizados aquí respecto al original:
+ * - Si el DTO de creación/actualización trae una contraseña en texto plano, se
+ * la hashea antes de guardar.
+ * - Si el DTO no trae contraseña al crear, se aplica la contraseña inicial
+ * "tsk006" (como antes).
  */
 @Service
 public class UsuarioServicioDatos {
@@ -31,9 +41,11 @@ public class UsuarioServicioDatos {
         this.rolRepositorio = rolRepositorio;
     }
 
-    @Transactional(readOnly = true)
     public List<UsuarioDTO> listarTodos() {
-        return usuarioRepositorio.findAll().stream().map(UsuarioMapeador::entidadADto).collect(Collectors.toList());
+        return usuarioRepositorio.findAll()
+                .stream()
+                .map(UsuarioMapeador::entidadADto)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -44,18 +56,33 @@ public class UsuarioServicioDatos {
 
     @Transactional
     public UsuarioDTO crearUsuario(UsuarioDTO dto) {
-        // El backend NO envía password; la API genera el password inicial "tsk006" y lo hashea
+        // Si el cliente envía una contraseña, la respetamos (pero la hasheamos si está
+        // en texto plano).
+        // Si no viene contraseña, mantenemos comportamiento original: asignar "tsk006".
         String passwordInicial = "tsk006";
-        String hashed = passwordEncoder.encode(passwordInicial);
 
         RolEntidad rol = null;
         if (dto.getRolId() != null) {
-            rol = rolRepositorio.findById(dto.getRolId()).orElse(null);
+            Integer rid = dto.getRolId();
+            rol = rolRepositorio.findById(rid).orElse(null);
         }
 
         UsuarioEntidad entidad = UsuarioMapeador.dtoAEntidad(dto, rol);
-        entidad.setPassword(hashed);
+
+        if (dto.getPassword() == null || dto.getPassword().isBlank()) {
+            entidad.setPassword(passwordEncoder.encode(passwordInicial));
+        } else {
+            String posible = dto.getPassword();
+            if (isBcryptHash(posible)) {
+                entidad.setPassword(posible);
+            } else {
+                entidad.setPassword(passwordEncoder.encode(posible));
+            }
+        }
+
         entidad.setFechaCreacion(LocalDateTime.now());
+        if (entidad.getActivo() == null)
+            entidad.setActivo(Boolean.TRUE);
 
         UsuarioEntidad guardada = usuarioRepositorio.save(entidad);
         return UsuarioMapeador.entidadADto(guardada);
@@ -64,23 +91,39 @@ public class UsuarioServicioDatos {
     @Transactional
     public UsuarioDTO actualizarUsuarioPorEmail(String email, UsuarioDTO dto) {
         UsuarioEntidad existente = usuarioRepositorio.findByEmail(email);
-        if (existente == null) return null;
+        if (existente == null)
+            return null;
 
-        if (dto.getNombre() != null) existente.setNombre(dto.getNombre());
-        if (dto.getEmail() != null) existente.setEmail(dto.getEmail());
+        if (dto.getNombre() != null)
+            existente.setNombre(dto.getNombre());
+        if (dto.getEmail() != null)
+            existente.setEmail(dto.getEmail());
+        if (dto.getActivo() != null)
+            existente.setActivo(dto.getActivo());
 
-        // Si el backend envía password, asumimos que viene hasheada y la guardamos tal cual
-        if (dto.getPassword() != null) existente.setPassword(dto.getPassword());
-
-        if (dto.getActivo() != null) existente.setActivo(dto.getActivo());
-        if (dto.getTokenSecret() != null) existente.setTokenSecret(dto.getTokenSecret());
-
-        if (dto.getCodigoRecuperacion() != null) existente.setCodigoRecuperacion(dto.getCodigoRecuperacion());
-        if (dto.getFechaExpiracionCodigo() != null) existente.setFechaExpiracionCodigo(dto.getFechaExpiracionCodigo());
+        if (dto.getPassword() != null) {
+            String posible = dto.getPassword();
+            if (isBcryptHash(posible)) {
+                existente.setPassword(posible);
+            } else {
+                existente.setPassword(passwordEncoder.encode(posible));
+            }
+        }
 
         if (dto.getRolId() != null) {
-            RolEntidad rol = rolRepositorio.findById(dto.getRolId()).orElse(null);
+            Integer rid = dto.getRolId();
+            RolEntidad rol = rolRepositorio.findById(rid).orElse(null);
             existente.setRol(rol);
+        }
+
+        if (dto.getTokenSecret() != null) {
+            existente.setTokenSecret(dto.getTokenSecret());
+        }
+        if (dto.getCodigoRecuperacion() != null) {
+            existente.setCodigoRecuperacion(dto.getCodigoRecuperacion());
+        }
+        if (dto.getFechaExpiracionCodigo() != null) {
+            existente.setFechaExpiracionCodigo(dto.getFechaExpiracionCodigo());
         }
 
         UsuarioEntidad actualizado = usuarioRepositorio.save(existente);
@@ -90,5 +133,11 @@ public class UsuarioServicioDatos {
     @Transactional
     public void eliminarPorEmail(String email) {
         usuarioRepositorio.deleteByEmail(email);
+    }
+
+    private boolean isBcryptHash(String s) {
+        if (s == null)
+            return false;
+        return (s.startsWith("$2a$") || s.startsWith("$2b$") || s.startsWith("$2y$")) && s.length() >= 50;
     }
 }

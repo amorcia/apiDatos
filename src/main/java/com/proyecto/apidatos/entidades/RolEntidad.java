@@ -6,7 +6,7 @@ import jakarta.persistence.*;
  * Entidad simple para roles.
  */
 @Entity
-@Table(name = "Role")
+@Table(name = "role")
 public class RolEntidad {
 
     @Id
@@ -18,14 +18,30 @@ public class RolEntidad {
 
     private String descripcion;
 
-    public RolEntidad() {}
+    public RolEntidad() {
+    }
 
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
+    public Integer getId() {
+        return id;
+    }
 
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-    public String getDescripcion() { return descripcion; }
-    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
 }

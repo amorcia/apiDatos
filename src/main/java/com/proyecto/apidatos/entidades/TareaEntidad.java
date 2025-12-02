@@ -6,66 +6,62 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
-@Table(name = "\"Task\"")
+@Table(name = "\"task\"")
 public class TareaEntidad {
 
-    @Id
-    private Integer id;
+	@Id
+	private Integer id;
 
-    @Column(nullable=false)
-    private String titulo;
+	@Column(nullable = false)
+	private String titulo;
 
-    @Column(columnDefinition = "text")
-    private String descripcion;
+	@Column(columnDefinition = "text")
+	private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="proyecto_id", nullable=false)
-    private ProyectoEntidad proyecto;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "proyecto_id", nullable = false)
+	private ProyectoEntidad proyecto;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="estado_id", nullable=false)
-    private EstadoTareaEntidad estado;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "estado_id", nullable = false)
+	private EstadoTareaEntidad estado;
 
-    private String prioridad;
+	private String prioridad;
 
-    private String tipo;
+	private String tipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="creador_id", nullable=false)
-    private UsuarioEntidad creador;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "creador_id", nullable = false)
+	private UsuarioEntidad creador;
 
-    @Column(name="fecha_inicio")
-    private LocalDate fechaInicio;
+	@Column(name = "fecha_inicio")
+	private LocalDate fechaInicio;
 
-    @Column(name="fecha_vencimiento")
-    private LocalDate fechaVencimiento;
+	@Column(name = "fecha_vencimiento")
+	private LocalDate fechaVencimiento;
 
-    @Column(name="estimacion_horas")
-    private Float estimacionHoras;
+	@Column(name = "estimacion_horas")
+	private Float estimacionHoras;
 
-    @Column(name="horas_trabajadas")
-    private Float horasTrabajadas;
+	@Column(name = "horas_trabajadas")
+	private Float horasTrabajadas;
 
-    private Integer orden;
+	private Integer orden;
 
-    @Column(columnDefinition = "json")
-    private String etiquetas;
+	@Column(columnDefinition = "json")
+	private String etiquetas;
 
-    @Column(name="fecha_creacion")
-    private LocalDateTime fechaCreacion;
+	@Column(name = "fecha_creacion")
+	private LocalDateTime fechaCreacion;
 
-    @Column(name="fecha_actualizacion")
-    private LocalDateTime fechaActualizacion;
+	@Column(name = "fecha_actualizacion")
+	private LocalDateTime fechaActualizacion;
 
-    @ManyToMany
-    @JoinTable(
-        name="\"Task_Tag\"",
-        joinColumns = @JoinColumn(name="Task_id"),
-        inverseJoinColumns = @JoinColumn(name="Tag_id")
-    )
-    private Set<TagEntidad> etiquetasSet;
+	@ManyToMany
+	@JoinTable(name = "\"Task_Tag\"", joinColumns = @JoinColumn(name = "Task_id"), inverseJoinColumns = @JoinColumn(name = "Tag_id"))
+	private Set<TagEntidad> etiquetasSet;
 
-    // getters y setters
+	// getters y setters
 	public Integer getId() {
 		return id;
 	}
@@ -201,5 +197,5 @@ public class TareaEntidad {
 	public void setEtiquetasSet(Set<TagEntidad> etiquetasSet) {
 		this.etiquetasSet = etiquetasSet;
 	}
-  
+
 }

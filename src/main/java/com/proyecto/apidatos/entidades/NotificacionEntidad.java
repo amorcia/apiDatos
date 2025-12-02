@@ -4,37 +4,37 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "\"Notification\"")
+@Table(name = "\"notification\"")
 public class NotificacionEntidad {
 
-    @Id
-    private Integer id;
+	@Id
+	private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="usuario_id", nullable=false)
-    private UsuarioEntidad usuario;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "usuario_id", nullable = false)
+	private UsuarioEntidad usuario;
 
-    private String tipo;
-    private String titulo;
+	private String tipo;
+	private String titulo;
 
-    @Column(columnDefinition = "text")
-    private String mensaje;
+	@Column(columnDefinition = "text")
+	private String mensaje;
 
-    @Column(name="referencia_tipo")
-    private String referenciaTipo;
+	@Column(name = "referencia_tipo")
+	private String referenciaTipo;
 
-    @Column(name="referencia_id")
-    private Integer referenciaId;
+	@Column(name = "referencia_id")
+	private Integer referenciaId;
 
-    private Boolean leida;
+	private Boolean leida;
 
-    @Column(name="fecha_creacion")
-    private LocalDateTime fechaCreacion;
+	@Column(name = "fecha_creacion")
+	private LocalDateTime fechaCreacion;
 
-    @Column(name="fecha_lectura")
-    private LocalDateTime fechaLectura;
+	@Column(name = "fecha_lectura")
+	private LocalDateTime fechaLectura;
 
-    // getters y setters
+	// getters y setters
 	public Integer getId() {
 		return id;
 	}
@@ -115,5 +115,4 @@ public class NotificacionEntidad {
 		this.fechaLectura = fechaLectura;
 	}
 
-    
 }

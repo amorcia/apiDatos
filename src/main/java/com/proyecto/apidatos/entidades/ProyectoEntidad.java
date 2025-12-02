@@ -3,47 +3,46 @@ package com.proyecto.apidatos.entidades;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Set;
 
 @Entity
-@Table(name = "\"Project\"")
+@Table(name = "\"project\"")
 public class ProyectoEntidad {
 
-    @Id
-    private Integer id;
+	@Id
+	private Integer id;
 
-    @Column(nullable=false)
-    private String nombre;
+	@Column(nullable = false)
+	private String nombre;
 
-    @Column(columnDefinition = "text")
-    private String descripcion;
+	@Column(columnDefinition = "text")
+	private String descripcion;
 
-    private String tipo;
+	private String tipo;
 
-    private String color;
+	private String color;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="creador_id", nullable=false)
-    private UsuarioEntidad creador;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "creador_id", nullable = false)
+	private UsuarioEntidad creador;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="equipo_id")
-    private EquipoEntidad equipo;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "equipo_id")
+	private EquipoEntidad equipo;
 
-    @Column(name="fecha_inicio")
-    private LocalDate fechaInicio;
+	@Column(name = "fecha_inicio")
+	private LocalDate fechaInicio;
 
-    @Column(name="fecha_fin")
-    private LocalDate fechaFin;
+	@Column(name = "fecha_fin")
+	private LocalDate fechaFin;
 
-    private String estado;
+	private String estado;
 
-    private Float progreso;
+	private Float progreso;
 
-    @Column(name="fecha_creacion")
-    private LocalDateTime fechaCreacion;
+	@Column(name = "fecha_creacion")
+	private LocalDateTime fechaCreacion;
 
-    // getters y setters
+	// getters y setters
 	public Integer getId() {
 		return id;
 	}
@@ -139,5 +138,5 @@ public class ProyectoEntidad {
 	public void setFechaCreacion(LocalDateTime fechaCreacion) {
 		this.fechaCreacion = fechaCreacion;
 	}
- 
+
 }

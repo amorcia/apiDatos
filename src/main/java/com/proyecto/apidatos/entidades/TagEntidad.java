@@ -1,25 +1,24 @@
 package com.proyecto.apidatos.entidades;
 
 import jakarta.persistence.*;
-import java.util.Set;
 
 @Entity
-@Table(name = "\"Tag\"")
+@Table(name = "\"tag\"")
 public class TagEntidad {
 
-    @Id
-    private Integer id;
+	@Id
+	private Integer id;
 
-    @Column(nullable=false)
-    private String nombre;
+	@Column(nullable = false)
+	private String nombre;
 
-    private String color;
+	private String color;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="proyecto_id")
-    private ProyectoEntidad proyecto;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "proyecto_id")
+	private ProyectoEntidad proyecto;
 
-    // getters y setters
+	// getters y setters
 	public Integer getId() {
 		return id;
 	}
@@ -51,5 +50,5 @@ public class TagEntidad {
 	public void setProyecto(ProyectoEntidad proyecto) {
 		this.proyecto = proyecto;
 	}
-    
+
 }
